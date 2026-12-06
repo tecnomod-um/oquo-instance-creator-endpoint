@@ -167,7 +167,7 @@ and skip straight to [Run](#run).
 
 The endpoint depends on the
 [oquo-instance-creator](https://github.com/tecnomod-um/oquo-instance-creator) library
-(version `0.0.8`), which is not published in Maven Central. Install it in your local Maven
+(version `0.0.10`), which is not published in Maven Central. Install it in your local Maven
 repository first:
 
 ```bash
@@ -185,15 +185,15 @@ cd oquo-instance-creator-endpoint
 mvn package
 ```
 
-This produces `target/oquo-instance-creator-endpoint-0.0.5.jar`.
+This produces `target/oquo-instance-creator-endpoint-0.0.7.jar`.
 
 #### Run
 
 ```bash
-java -jar oquo-instance-creator-endpoint-0.0.5.jar --server.port=9000
+java -jar oquo-instance-creator-endpoint-0.0.7.jar --server.port=9000
 ```
 
-Use the path to the `.jar` you downloaded, or `target/oquo-instance-creator-endpoint-0.0.5.jar`
+Use the path to the `.jar` you downloaded, or `target/oquo-instance-creator-endpoint-0.0.7.jar`
 if you built it yourself.
 
 The service is now listening on `http://localhost:9000`. Change `--server.port` to use a
@@ -266,15 +266,16 @@ observations. You can send one observation or many in the same request.
 
 | Field                      | Required | Description |
 |----------------------------|:--------:|-------------|
-| `featureOfInterestIRI`     | yes | IRI of the entity that was evaluated (e.g. a class of an ontology). |
-| `featureOfInterestTypeIRI` | yes | IRI of the type of that entity (e.g. `http://www.w3.org/2002/07/owl#Class`). |
+| `featureOfInterestIRI`     | yes | IRI of the entity that was evaluated (e.g. a class of an ontology, an ontology or a knowledge graph). |
+| `featureOfInterestTypeIRI` | yes | IRI of the type of that entity (e.g. `http://www.w3.org/2002/07/owl#Class`, or `http://rdfs.org/ns/void#Dataset` for a knowledge graph). |
 | `metricUsedIRI`            | yes | IRI of the metric, as defined in an OQUO-based module (e.g. `https://purl.org/oquo-huron#NamesPerClassMetric`). |
 | `scaleIRI`                 | yes | IRI of the scale the value is measured on. |
 | `scaleTypeIRI`             | yes | IRI of the type of scale, e.g. `https://purl.org/oquo#RawScale`. |
 | `rankingFunctionIRI`       | yes | Whether higher or lower values are better: `http://purl.org/net/QualityModel#HigherBest` or `http://purl.org/net/QualityModel#LowerBest`. |
 | `value`                    | yes | The measured value. Numbers, booleans and strings are stored as typed literals (e.g. `0` becomes `"0"^^xsd:int`). On ordinal and nominal scales, give the rank, the label or the IRI of the category, so that `/toOquoModel` can convert it. |
 | `timestamp`                | yes | When the evaluation took place, e.g. `2023-03-18T12:47:17.000+0000`. |
-| `sourceDocumentIRI`        | no  | IRI of the document that was evaluated (e.g. the ontology). Stored as the evaluation's input data. |
+| `sourceDocumentIRI`        | no  | IRI of the document that was evaluated (e.g. the ontology or the knowledge graph). Stored as the evaluation's input data. |
+| `sourceDocumentTypeIRI`    | no  | IRI of the type of the document that was evaluated, used only with `sourceDocumentIRI`, e.g. `http://www.w3.org/2002/07/owl#Ontology` for an ontology or `http://rdfs.org/ns/void#Dataset` for a knowledge graph. If not given, the document is typed only as input data (`eval:EvaluationData`, `oquo:EvaluationInputData`). Before version 0.0.7, it was always typed as `owl:Ontology`. |
 | `details`                  | no  | List of free-text notes, stored as `rdfs:comment` on the quality value. |
 | `issues`                   | no  | List of problems detected (see below). |
 | `configurationDataList`    | no  | List of configuration settings used in the evaluation (see below). |
@@ -312,6 +313,7 @@ name, and records which properties were considered names.
   "observationsInfoDTO": [
     {
       "sourceDocumentIRI": "http://purl.obolibrary.org/obo/go.owl",
+      "sourceDocumentTypeIRI": "http://www.w3.org/2002/07/owl#Ontology",
       "agentIRI": "https://purl.org/oquo-huron#huron-software-agent",
       "agentTypeIRI": "http://www.w3.org/ns/prov#SoftwareAgent",
       "featureOfInterestIRI": "http://purl.obolibrary.org/obo/GO_0044208",
@@ -586,6 +588,9 @@ module is the one to pass in the `ontologyIRI` parameter of `/toOquoModel` and `
 | HURON | `https://purl.org/oquo-huron` | `https://purl.org/oquo-huron#` | [huron](https://github.com/tecnomod-um/huron) |
 | OQuaRE metrics | `https://purl.org/oquo-oquare` | `https://purl.org/oquo-oquare#` | [oquare](https://github.com/tecnomod-um/oquare) |
 | OntoEnrich | `https://purl.org/oquo-ontoenrich` | `https://purl.org/oquo-ontoenrich#` | [oquo-ontoenrich](https://github.com/tecnomod-um/oquo-ontoenrich) |
+| FOOPS! | `https://purl.org/oquo-foops` | `https://purl.org/oquo-foops#` | [oquo-use-cases](https://github.com/tecnomod-um/oquo-use-cases) |
+| O'FAIRe | `https://purl.org/oquo-ofaire` | `https://purl.org/oquo-ofaire#` | [oquo-use-cases](https://github.com/tecnomod-um/oquo-use-cases) |
+| OQuaRE-KG | `https://purl.org/oquo-oquarekg` | `https://purl.org/oquo-oquarekg#` | [oquare-kg](https://github.com/tecnomod-um/oquare-kg) |
 
 Generic classes, such as `oquo:RawScale` or the issue severities, come from the OQUO core.
 You can also define your own metrics, scales and issue types in an OQUO-based module (see
